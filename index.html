@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Defenda o castelo posicionando torres nos pontos estratégicos do novo mapa.">
+<title>Defesa do Reino — Tower Defense</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}.brand-title{margin:0;display:flex;align-items:center;flex:0 0 auto}body{margin:0;min-height:100vh;min-height:100dvh;padding:0;background:radial-gradient(circle at top,#443729,#17130e 80%);color:#f7eedb;font:600 14px "Segoe UI",Tahoma,sans-serif;display:flex;align-items:stretch;justify-content:stretch}#game{width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;border:0;border-radius:0;overflow:hidden;background:#241e17;box-shadow:none}header,footer{flex:0 0 auto;padding:6px 12px;background:#211a13;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #715a38;min-height:78px}.brand-logo{display:block;width:230px;height:66px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 6px #0009)}footer{border-top:1px solid #715a38}.stats,.buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.stat{white-space:nowrap}.gold-stat{display:flex;align-items:center;gap:6px}.coin-img{width:22px;height:22px;object-fit:contain;vertical-align:middle}.coin-fallback{font-size:18px;line-height:1}.health{display:flex;align-items:center;gap:7px}.bar{width:82px;height:10px;border:1px solid #9b8054;background:#443a2d;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#55a44c;transition:width .2s}button{padding:8px 11px;border:1px solid #ad8952;border-radius:6px;background:#78582e;color:#fff2d5;font-weight:700;cursor:pointer}button:hover:not(:disabled){background:#9b7338}button:disabled{background:#3d382f;color:#aa9d87;border-color:#5d5140;cursor:not-allowed}.active{outline:2px solid #f4d06f;background:#496c39!important}#status{font-size:12px;color:#dcc9a5}#board{position:relative;line-height:0;flex:1 1 auto;min-height:0;width:100%;display:grid;place-items:center;overflow:hidden}canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:16/9;cursor:crosshair}#music-hint{position:absolute;z-index:1;top:10px;left:50%;transform:translateX(-50%);padding:7px 12px;border:1px solid #c29a55;border-radius:999px;background:#211a13e8;color:#fff0c8;font-size:12px;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px #0008}#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#100e0bcc;line-height:1.4}#overlay.hide{display:none}#panel{background:#292219;border:2px solid #aa8750;border-radius:10px;padding:24px;text-align:center;box-shadow:0 10px 30px #0009}#panel h2{margin:0 0 10px;font-size:30px}#panel p{margin:0 0 16px}#result-art{display:block;width:min(360px,72vw);max-height:250px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0009)}.tower-list{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tower-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:132px;text-align:center;padding:9px 10px 8px;min-height:142px;border-radius:10px;background:linear-gradient(160deg,#44321f,#2c2117);box-shadow:0 4px 10px #0006}.tower-icon{width:84px;height:78px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 3px #0008)}.tower-fallback{width:84px;height:78px;display:grid;place-items:center;font-size:38px;color:#f4d06f;flex:0 0 auto}.tower-copy{display:flex;flex-direction:column;align-items:center;gap:3px}.tower-name{font-size:13px}.tower-pin{position:absolute;top:6px;left:7px;min-width:27px;height:30px;padding:4px 5px;border:2px solid #f4d06f;border-radius:6px 6px 8px 8px;background:#7d3028;color:#fff6dc;font-size:14px;font-weight:900;line-height:18px;box-shadow:0 2px 5px #0009}.tower-cost{display:flex;align-items:center;gap:4px;font-size:12px;color:#f4d06f}.tower-cost .coin-img{width:16px;height:16px}.tower-cost .coin-fallback{font-size:14px}.sale-zone{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:100px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#ffe1d4;text-align:center;transition:transform .15s}.sale-zone b,.sale-zone small{display:block}.sale-zone small{margin-top:3px;color:#e4b7a8;font-size:10px}.sale-icon{font-size:34px;font-weight:900;color:#ffb66f;text-shadow:0 2px 6px #0009}.sale-zone.dragging{border-color:#ffb16f;background:#56352a}.sale-zone.drag-over{border-style:solid;border-color:#ffe08a;background:#76502b;transform:scale(1.04)}
+@media(max-width:700px){#music-hint{top:5px;font-size:11px}header,footer{justify-content:center;padding:5px 7px;gap:6px}header{min-height:0}.brand-logo{width:150px;height:54px}.stats,.buttons,.tower-list{justify-content:center}.stats{gap:7px}.stat{font-size:11px}button{padding:7px 8px;font-size:12px}#status{width:100%;text-align:center;font-size:11px}.tower-list{width:100%;gap:6px}.tower-btn{width:calc((100vw - 34px)/3);min-width:0;min-height:112px;padding:6px 4px;gap:4px;justify-content:center}.tower-icon,.tower-fallback{width:58px;height:58px;flex-basis:58px}.tower-copy{gap:2px}.tower-name{font-size:11px}.tower-cost{font-size:10px}.tower-cost .coin-img{width:13px;height:13px}.tower-pin{top:4px;left:4px;min-width:22px;height:24px;padding:2px 4px;font-size:12px;line-height:16px}.sale-zone{min-width:0;min-height:0;padding:6px 4px;gap:3px}.sale-icon{font-size:22px}.sale-zone small{font-size:9px}}
+
+/* Painel de recompensas ao lado do mapa */
+#board{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 18px}
+#side-panel{width:196px;flex:0 0 196px;align-self:center;display:flex;flex-direction:column;gap:12px;line-height:1.35}
+#chest-panel{width:100%;padding:12px 10px;border:1px solid #9b7747;border-radius:12px;background:linear-gradient(155deg,#34291d,#211910);box-shadow:0 8px 22px #0008;text-align:center;line-height:1.35}
+#chest-panel img{display:block;width:min(132px,100%);height:auto;max-height:110px;object-fit:contain;margin:0 auto 2px;filter:drop-shadow(0 4px 7px #0008)}
+#chest-panel h2{font-size:16px;margin:2px 0 3px;color:#ffe4a5}#chest-panel p{font-size:11px;line-height:1.35;color:#d8c4a0;margin:4px 0 8px}
+#chest-meter{height:9px;overflow:hidden;border:1px solid #80643d;border-radius:8px;background:#18130e;margin:6px 3px}
+#chest-fill{display:block;width:0;height:100%;background:linear-gradient(90deg,#d59a36,#ffe181);transition:width .2s}
+#chest-count{display:block;font-size:11px;color:#ffe29b;margin:4px 0 7px}
+#open-chest{width:100%;padding:8px 5px;font-size:12px}#open-chest.ready{background:#a66c20;border-color:#ffd571;animation:chestGlow 1.1s ease-in-out infinite alternate}
+@keyframes chestGlow{to{box-shadow:0 0 14px #f8c858}}
+#chest-modal{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:#100e0bdd;line-height:1.35;overflow:auto}
+#chest-modal[hidden]{display:none!important}#reward-panel{width:min(780px,100%);max-height:100%;overflow:auto;padding:18px;border:2px solid #d2a556;border-radius:14px;background:linear-gradient(145deg,#34291d,#20180f);box-shadow:0 16px 40px #000b}
+#reward-panel h2{text-align:center;color:#ffe29b;margin:0 0 5px}#reward-panel>p{text-align:center;color:#dbc8a8;margin:0 0 14px;font-size:13px}
+#reward-options{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.reward-card{width:100%;max-width:460px;margin-inline:auto}
+.reward-card{padding:12px;border:1px solid #80653e;border-radius:10px;background:#292117;display:flex;flex-direction:column;gap:7px}
+.reward-card h3{margin:0;color:#ffdf98;font-size:15px}.reward-card p{margin:0;color:#d5c5ab;font-size:12px;min-height:50px}
+.reward-card button{width:100%;padding:7px 5px;font-size:11px}.reward-card .reward-main{margin-top:auto;background:#596d35;border-color:#9dbb61}
+@media(max-width:700px){#board{flex-direction:column;gap:5px;padding:4px 6px}#side-panel{width:100%;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.72fr);gap:6px;align-items:stretch}#chest-panel{width:100%;max-width:none;display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto auto auto auto auto;align-items:center;gap:3px 7px;padding:6px 8px;text-align:left}#chest-panel #chest-image{grid-column:1;grid-row:1/4;width:58px;height:50px;max-height:50px;margin:0}#chest-panel h2{grid-column:2;grid-row:1;font-size:12px;margin:0}#chest-panel p{grid-column:2;grid-row:2;font-size:10px;line-height:1.2;margin:0}#chest-count{grid-column:2;grid-row:3;margin:0;text-align:left;white-space:normal;font-size:10px}#chest-meter{grid-column:1/3;grid-row:4;margin:2px 0;height:6px}#open-chest{grid-column:1/3;grid-row:5;width:100%;padding:5px 7px;font-size:10px;white-space:nowrap}#reward-panel{padding:12px}#reward-options{grid-template-columns:1fr;gap:7px}.reward-card{padding:9px;gap:5px}.reward-card p{min-height:0}.reward-card button{padding:6px}}
+@media(max-width:700px){#board{min-height:0}}
+#sale-image{display:block;width:min(100%,172px);height:auto;aspect-ratio:1/1;max-height:150px;object-fit:contain;margin:0 auto 3px;filter:drop-shadow(0 3px 6px #0008)}#chest-image{object-fit:contain}
+@media(max-width:700px){#sale-image{width:min(100%,68px);height:auto;aspect-ratio:1/1;max-height:68px;margin:0 auto}}
+
+#side-panel{width:252px;flex:0 0 252px;gap:12px}
+#chest-items{display:flex;align-items:flex-start;gap:8px;width:100%}
+#chest-panel{flex:1;min-width:0}
+#potion-item{width:68px;flex:0 0 68px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:5px 3px;border:1px solid #8a7046;border-radius:8px;background:#2a2117;color:#ffe29b;box-shadow:0 3px 8px #0006}
+#potion-item[hidden]{display:none!important}#potion-image,#potion-item .potion-fallback{width:48px;height:48px;object-fit:contain;font-size:34px;line-height:48px;filter:drop-shadow(0 2px 4px #0008)}#potion-count{min-height:13px;font-size:12px;font-weight:900;color:#ffe27e}
+/* Poção no rodapé, à direita das cartas das torres. */
+#tower-list #potion-item{width:58px;flex:0 0 58px;min-height:88px;margin-bottom:1px;padding:5px 3px;border:1px solid #9c8049;border-radius:9px;background:linear-gradient(160deg,#382a1d,#21180f);color:#ffe29b;box-shadow:0 4px 10px #0008}
+#tower-list #potion-item:disabled{opacity:.65}
+#tower-list #potion-image,#tower-list #potion-item .potion-fallback{width:42px;height:48px;object-fit:contain;font-size:34px;line-height:48px}
+#tower-list #potion-count{font-size:12px}
+@media(max-width:700px){#side-panel{width:100%;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.62fr);gap:6px;align-items:stretch}#chest-items{grid-column:1;grid-row:1;gap:4px;align-items:center}#chest-panel{flex:1;min-width:0}#potion-item{width:42px;flex-basis:42px;padding:3px 1px;gap:1px}#potion-image,#potion-item .potion-fallback{width:30px;height:30px;font-size:23px;line-height:30px}#potion-count{font-size:10px;min-height:11px}#sale-zone{grid-column:2;grid-row:1;min-height:100%;justify-content:center}}
+/* Baú sem moldura: imagem primeiro e todas as informações abaixo. */
+#chest-panel{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center;line-height:1.35}
+#chest-panel #chest-image{display:block;width:min(132px,100%);height:auto;max-height:110px;object-fit:contain;margin:0 auto 3px;filter:drop-shadow(0 4px 7px #0008)}
+#chest-panel h2,#chest-panel p,#chest-count,#chest-meter,#open-chest{grid-column:auto;grid-row:auto}
+#chest-panel h2{font-size:16px;margin:2px 0 3px;color:#ffe4a5}
+#chest-panel p{font-size:11px;line-height:1.35;color:#d8c4a0;margin:4px 0 8px}
+#chest-count{width:100%;font-size:11px;color:#ffe29b;margin:4px 0 7px;text-align:center}
+#chest-meter{width:calc(100% - 6px);height:9px;margin:2px 3px 6px}
+#open-chest{width:100%;padding:8px 5px;font-size:12px}
+@media(max-width:700px){#chest-panel{gap:2px;padding:0;text-align:center}#chest-panel #chest-image{width:min(68px,100%);height:50px;max-height:50px;margin:0 auto}#chest-panel h2{font-size:12px;margin:0}#chest-panel p{font-size:10px;line-height:1.2;margin:0}#chest-count{font-size:10px;margin:0;white-space:normal}#chest-meter{height:6px;margin:1px 3px 3px}#open-chest{padding:5px 7px;font-size:10px;white-space:nowrap}}
+
+/* Layout atualizado: cartas no centro inferior do mapa e ouro no canto inferior esquerdo. */
+#board{position:relative}
+#board .tower-list{position:absolute;z-index:3;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;gap:8px;flex-wrap:nowrap;width:max-content;max-width:calc(100% - 150px);pointer-events:auto}
+#board .tower-btn{width:116px;min-width:116px;min-height:144px;padding:7px 6px;gap:3px;background:linear-gradient(160deg,#382a1dcc,#20180fe8);backdrop-filter:blur(3px);box-shadow:0 4px 12px #0009}
+#board .tower-icon{width:100px;height:92px;object-fit:contain}
+#board .tower-copy{gap:2px}
+#board .tower-name{font-size:12px}
+#board .tower-cost{font-size:11px}
+.gold-hud{position:absolute;z-index:3;left:14px;bottom:17px;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border:1px solid #b58b43;border-radius:999px;background:#211a13e8;box-shadow:0 3px 10px #0009;color:#fff0c8;line-height:1.15}
+.gold-hud .gold-coin{width:56px;height:56px;object-fit:contain}
+.gold-hud>span{font-size:13px;color:#e8d5af}
+.gold-hud>b{font-size:21px;color:#ffe06b}
+@media(max-width:700px){
+ #board .tower-list{left:50%;bottom:108px;transform:translateX(-50%);gap:5px;max-width:calc(100% - 132px)}
+ #board .tower-btn{width:calc((100vw - 150px)/3);min-width:64px;max-width:90px;min-height:104px;padding:4px 3px;gap:2px}
+ #board .tower-icon{width:100%;height:56px}
+ #board .tower-name{font-size:10px}
+ #board .tower-cost{font-size:9px;gap:2px}
+ #board .tower-cost .coin-img{width:11px;height:11px}
+ .gold-hud{left:5px;bottom:108px;gap:3px;padding:3px 6px 3px 3px}
+ .gold-hud .gold-coin{width:38px;height:38px}
+ .gold-hud>span{font-size:10px}
+ .gold-hud>b{font-size:15px}
+ #tower-list #potion-item{width:40px;flex-basis:40px;min-height:72px;padding:3px 1px;gap:1px}
+ #tower-list #potion-image,#tower-list #potion-item .potion-fallback{width:30px;height:36px;font-size:23px;line-height:36px}
+ #tower-list #potion-count{font-size:10px;min-height:11px}
+}
+
+/* Cartas em linha própria abaixo do mapa; a área de jogo usa o espaço restante. */
+#play-area{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;line-height:normal}
+#board .tower-list{position:static;left:auto;bottom:auto;transform:none;z-index:3;display:flex;flex:0 0 auto;align-items:flex-end;justify-content:center;gap:16px;flex-wrap:nowrap;width:100%;max-width:100%;padding:2px 4px 4px}
+#board .tower-btn{width:142px;min-width:142px;min-height:146px;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;backdrop-filter:none}
+#board .tower-icon{width:128px;height:112px;filter:drop-shadow(0 5px 6px #0009)}
+#board .tower-btn.locked .tower-icon{filter:grayscale(1) brightness(.72) opacity(.58)}
+#board .tower-btn.locked .tower-name,#board .tower-btn.locked .tower-cost{color:#aaa298}
+#board .tower-btn:not(.locked):not(:disabled) .tower-icon{filter:drop-shadow(0 5px 7px #000b)}
+.gold-hud{left:8px;bottom:8px;gap:5px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.gold-hud .gold-coin{width:76px;height:76px}
+.gold-hud>span{font-size:14px;text-shadow:0 2px 4px #000;color:#fff0c8}
+.gold-hud>b{font-size:23px;text-shadow:0 2px 4px #000}
+@media(max-width:700px){
+ #board{flex-direction:column;gap:4px;padding:4px 6px}
+ #play-area{width:100%;min-height:0;flex:1 1 0%;gap:3px}
+ #board .tower-list{position:static;left:auto;bottom:auto;transform:none;gap:5px;width:100%;max-width:100%;padding:1px 2px 3px}
+ #board .tower-btn{width:calc((100vw - 80px)/4);min-width:62px;max-width:96px;min-height:94px;padding:0;gap:2px}
+ #board .tower-icon{width:100%;height:61px}
+ #board .tower-name{font-size:10px}
+ #board .tower-cost{font-size:9px;gap:2px}
+ #board .tower-cost .coin-img{width:11px;height:11px}
+ .gold-hud{left:4px;bottom:100px;gap:2px}
+ .gold-hud .gold-coin{width:48px;height:48px}
+ .gold-hud>span{font-size:10px}
+ .gold-hud>b{font-size:16px}
+ #tower-list #potion-item{width:44px;min-width:44px;max-width:44px;flex-basis:44px;min-height:72px;padding:3px 1px;gap:1px}
+ #tower-list #potion-image,#tower-list #potion-item .potion-fallback{width:34px;height:39px;font-size:23px;line-height:39px}
+ #tower-list #potion-count{font-size:10px;min-height:11px}
+}
+
+
+
+/* Layout responsivo: mapa em destaque, cartas grandes e itens sem reduzir a área do mapa. */
+html{overflow-x:hidden}
+body{display:block;min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:auto}
+#game{width:100%;height:auto;min-height:100dvh;overflow:visible}
+#board{position:relative;display:flex;flex:0 0 auto;align-items:stretch;justify-content:center;width:100%;height:auto;min-height:0;gap:clamp(10px,1.4vw,22px);padding:clamp(8px,1.4vw,20px);overflow:visible}
+#play-area{position:relative;display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(6px,.9vw,12px);width:auto;min-width:0;min-height:0;overflow:visible}
+#map{display:block;flex:0 0 auto;width:100%;height:auto;max-width:100%;max-height:none;aspect-ratio:16/9;border-radius:8px;box-shadow:0 0 0 2px #c49b52,0 8px 28px #0009}
+#side-panel{width:clamp(172px,18vw,260px);flex:0 0 clamp(172px,18vw,260px);align-self:stretch;align-items:stretch;justify-content:center}
+#board .tower-list{position:static;left:auto;bottom:auto;transform:none;z-index:3;display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:clamp(8px,1.6vw,22px);flex-wrap:nowrap;width:100%;max-width:100%;padding:4px 4px 8px;pointer-events:auto}
+#board .tower-btn{position:relative;display:flex;flex:1 1 0;width:clamp(120px,16vw,220px);min-width:0;max-width:220px;height:clamp(140px,17vw,220px);min-height:0;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;backdrop-filter:none}
+#board .tower-icon{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 9px #000b)}
+#board .tower-copy{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#board .tower-pin{display:none!important}
+#board .tower-btn.locked .tower-icon{filter:grayscale(1) brightness(.72) opacity(.58)}
+#board .tower-btn.locked .tower-name,#board .tower-btn.locked .tower-cost{color:#aaa298}
+#tower-list #potion-item{display:flex;width:clamp(68px,8vw,108px);min-width:0;max-width:108px;flex:0 0 clamp(68px,8vw,108px);height:auto;min-height:0;align-self:center;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;gap:0}
+#tower-list #potion-item:disabled{opacity:.58}
+#tower-list #potion-image,#tower-list #potion-item .potion-fallback{display:block;width:100%;height:clamp(100px,12vw,154px);object-fit:contain;font-size:48px;line-height:1;filter:drop-shadow(0 6px 9px #000b)}
+#tower-list #potion-count{min-height:16px;font-size:14px;font-weight:900;color:#ffe27e;text-shadow:0 2px 4px #000}
+.gold-hud{position:static;left:auto;bottom:auto;z-index:auto;align-self:flex-start;display:flex;flex:0 0 auto;align-items:center;gap:8px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;order:2}
+.gold-hud .gold-coin{width:clamp(64px,7vw,92px);height:clamp(64px,7vw,92px);object-fit:contain}
+.gold-hud>span{font-size:14px;text-shadow:0 2px 4px #000;color:#fff0c8}
+.gold-hud>b{font-size:23px;text-shadow:0 2px 4px #000}
+#board .tower-list{order:3}
+#chest-panel #chest-image{width:min(170px,100%);max-height:145px}
+#sale-image{width:min(100%,195px);max-height:180px}
+@media(max-width:700px){
+ #board{flex-direction:column;align-items:center;gap:12px;padding:8px 10px}
+ #play-area{width:100%;flex:0 0 auto;gap:7px}
+ #side-panel{width:100%;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,.58fr);gap:8px;align-items:stretch}
+ #chest-items{grid-column:1;grid-row:1;align-items:center;gap:5px}
+ #chest-panel{width:100%;min-width:0;flex:1}
+ #chest-panel #chest-image{width:min(98px,100%);height:65px;max-height:65px}
+ #chest-panel h2{font-size:12px}
+ #chest-panel p{font-size:10px;margin:1px 0 3px}
+ #chest-count{font-size:10px;margin:0 0 2px}
+ #chest-meter{height:6px;margin:1px 3px 3px}
+ #open-chest{padding:5px 6px;font-size:10px}
+ #sale-zone{grid-column:2;grid-row:1;min-width:0;min-height:100%;justify-content:center}
+ #sale-image{width:min(100%,105px);max-height:96px}
+ #board .tower-list{width:100%;gap:clamp(4px,1.3vw,8px);padding:2px 0 6px}
+ #board .tower-btn{width:calc((100vw - 112px)/3);min-width:0;max-width:145px;height:clamp(105px,35vw,155px);flex:1 1 0}
+ #board .tower-icon{width:100%;height:100%}
+ #tower-list #potion-item{width:clamp(42px,12vw,58px);min-width:0;max-width:58px;flex:0 0 clamp(42px,12vw,58px)}
+ #tower-list #potion-image,#tower-list #potion-item .potion-fallback{height:clamp(60px,19vw,84px);font-size:30px}
+ #tower-list #potion-count{font-size:11px;min-height:13px}
+ .gold-hud{gap:5px}
+ .gold-hud .gold-coin{width:54px;height:54px}
+ .gold-hud>span{font-size:11px}
+ .gold-hud>b{font-size:17px}
+ #music-hint{top:5px;font-size:10px}
+}
+@media(max-width:380px){#board .tower-btn{width:calc((100vw - 98px)/3);height:105px}#board .tower-list{gap:3px}#tower-list #potion-item{width:40px;flex-basis:40px}}
+
+
+/* Ajuste final: tudo permanece no quadro visível; o mapa ocupa o espaço livre. */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+body{display:block}
+#game{width:100%;height:100dvh;min-height:0;overflow:hidden}
+header{min-height:0;height:clamp(58px,9vh,82px);flex:0 0 auto;flex-wrap:nowrap;padding:4px clamp(6px,1vw,14px);gap:clamp(5px,.8vw,12px)}
+.brand-logo{width:clamp(130px,16vw,220px);height:clamp(46px,7vh,64px)}
+.stats,.buttons{gap:clamp(4px,.7vw,10px);flex-wrap:nowrap}
+.stat{font-size:clamp(10px,.9vw,14px)}
+header button{padding:clamp(5px,.6vw,8px) clamp(6px,.8vw,11px);font-size:clamp(10px,.9vw,13px)}
+#board{display:flex;flex:1 1 0;height:auto;min-height:0;align-items:stretch;justify-content:center;gap:clamp(8px,1.2vw,18px);padding:clamp(5px,.8vw,12px);overflow:hidden}
+#play-area{display:flex;flex:1 1 auto;min-width:0;min-height:0;align-items:center;justify-content:center;gap:clamp(4px,.8vh,10px);overflow:hidden}
+#map{flex:0 0 auto;width:auto;height:auto;max-width:100%;max-height:none;object-fit:contain}
+#side-panel{width:clamp(150px,18vw,245px);flex:0 0 clamp(150px,18vw,245px);min-height:0;align-self:stretch;justify-content:center;gap:clamp(4px,.8vh,10px)}
+#chest-items{min-height:0;align-items:center;justify-content:center}
+#chest-panel #chest-image{width:min(100%,clamp(68px,10vw,145px));height:auto;max-height:clamp(45px,13vh,125px)}
+#chest-panel h2{font-size:clamp(12px,1.1vw,16px)}
+#chest-panel p{font-size:clamp(9px,.8vw,11px);margin:2px 0 4px}
+#chest-count{font-size:clamp(9px,.8vw,11px);margin:2px 0 4px}
+#chest-meter{height:clamp(5px,1vh,9px);margin:2px 3px 4px}
+#open-chest{padding:clamp(4px,.7vh,8px) 5px;font-size:clamp(9px,.85vw,12px)}
+#sale-zone{min-height:0;justify-content:center;gap:2px}
+#sale-image{width:min(100%,clamp(65px,10vw,150px));max-height:clamp(48px,13vh,130px)}
+#board .tower-list{position:static;left:auto;bottom:auto;transform:none;display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:clamp(3px,.8vw,12px);width:100%;max-width:100%;padding:0 2px;order:3;overflow:visible}
+#board .tower-btn{display:flex;flex:1 1 0;width:auto;min-width:0;max-width:220px;height:clamp(66px,12vh,112px);min-height:0;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;backdrop-filter:none}
+#board .tower-icon{width:100%;height:100%;max-height:100%;object-fit:contain}
+#board .tower-copy{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#board .tower-pin{display:none!important}
+#tower-list #potion-item{width:clamp(38px,6vw,76px);min-width:0;max-width:76px;flex:0 0 clamp(38px,6vw,76px);height:auto;min-height:0;align-self:center;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;gap:0}
+#tower-list #potion-image,#tower-list #potion-item .potion-fallback{width:100%;height:clamp(54px,12vh,110px);object-fit:contain;font-size:32px;line-height:1}
+#tower-list #potion-count{min-height:12px;font-size:clamp(9px,1vh,13px)}
+.gold-hud{position:static;left:auto;bottom:auto;align-self:flex-start;display:flex;flex:0 0 auto;align-items:center;gap:4px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;order:2}
+.gold-hud .gold-coin{width:clamp(42px,7vh,76px);height:clamp(42px,7vh,76px)}
+.gold-hud>span{font-size:clamp(10px,1vh,14px)}
+.gold-hud>b{font-size:clamp(15px,2vh,22px)}
+footer{min-height:0;flex:0 0 auto;padding:4px 10px;font-size:clamp(9px,.8vw,12px)}
+#status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){
+ header{height:auto;min-height:0;max-height:104px;display:grid;grid-template-columns:minmax(85px,34%) 1fr;grid-template-rows:auto auto;align-content:center;gap:3px 5px;padding:3px 6px}
+ .brand-title{grid-column:1;grid-row:1}
+ .brand-logo{width:100%;max-width:135px;height:clamp(34px,6vh,48px)}
+ .stats{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 6px}
+ .stat{font-size:clamp(9px,2.6vw,11px)}
+ .bar{width:45px;height:7px}
+ .buttons{grid-column:1/3;grid-row:2;justify-content:center;gap:5px}
+ header button{padding:4px 7px;font-size:10px}
+ #board{flex-direction:column;align-items:stretch;gap:clamp(4px,.8vh,8px);padding:4px 6px}
+ #play-area{width:100%;min-width:0;min-height:0;flex:1 1 0%;gap:clamp(3px,.6vh,6px)}
+ #side-panel{width:100%;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,.42fr);gap:5px;align-items:center;justify-content:stretch}
+ #chest-items{grid-column:1;grid-row:1;display:flex;min-width:0;align-items:center;justify-content:center}
+ #chest-panel{width:100%;min-width:0;flex:1}
+ #chest-panel #chest-image{width:min(58px,25%);height:clamp(30px,5vh,46px);max-height:46px;margin:0 auto 1px}
+ #chest-panel h2{font-size:clamp(10px,2.7vw,12px);margin:0}
+ #chest-panel p{font-size:clamp(8px,2.2vw,10px);line-height:1.1;margin:0}
+ #chest-count{font-size:clamp(8px,2.2vw,10px);line-height:1.1;margin:1px 0}
+ #chest-meter{height:5px;margin:1px 2px 2px}
+ #open-chest{padding:3px 4px;font-size:clamp(8px,2.2vw,10px)}
+ #sale-zone{grid-column:2;grid-row:1;min-width:0;min-height:0;justify-content:center}
+ #sale-image{width:min(100%,clamp(48px,14vw,78px));height:clamp(38px,7vh,62px);max-height:62px}
+ #sale-zone span b{font-size:10px}#sale-zone small{font-size:8px;margin-top:0}
+ #board .tower-list{width:100%;gap:clamp(2px,1vw,5px);padding:0;flex:0 0 auto}
+ #board .tower-btn{width:auto;min-width:0;max-width:145px;height:clamp(55px,11vh,92px);flex:1 1 0}
+ #tower-list #potion-item{width:clamp(34px,10vw,48px);max-width:48px;flex:0 0 clamp(34px,10vw,48px)}
+ #tower-list #potion-image,#tower-list #potion-item .potion-fallback{height:clamp(42px,8vh,68px);font-size:24px}
+ #tower-list #potion-count{font-size:9px;min-height:10px}
+ .gold-hud{gap:3px}
+ .gold-hud .gold-coin{width:clamp(34px,7vh,46px);height:clamp(34px,7vh,46px)}
+ .gold-hud>span{font-size:9px}.gold-hud>b{font-size:14px}
+ #music-hint{top:3px;font-size:9px;padding:5px 8px}
+ footer{padding:3px 6px;min-height:24px}#status{font-size:9px}
+}
+@media(max-height:620px){header{height:54px} .brand-logo{height:42px} #board .tower-btn{height:clamp(50px,12vh,92px)} #tower-list #potion-image{height:clamp(40px,9vh,70px)} #chest-panel #chest-image{height:34px} #sale-image{height:38px}}
+/* Disposição lateral: painel do baú/venda/ouro à esquerda, mapa central e cartas à direita. */
+#board{position:relative;display:grid;grid-template-columns:minmax(150px,clamp(150px,17vw,245px)) minmax(0,1fr) minmax(110px,clamp(110px,14vw,200px));grid-template-areas:"left map right";align-items:stretch;gap:clamp(8px,1.2vw,18px);padding:clamp(5px,.8vw,12px);flex:1 1 0;height:auto;min-height:0;overflow:hidden}
+#side-panel{grid-area:left;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:auto;min-width:0;min-height:0;flex:initial;align-self:stretch;gap:clamp(8px,1.5vh,16px)}
+#chest-panel{width:100%;min-width:0;flex:0 0 auto}
+#chest-panel #chest-image{width:min(100%,clamp(70px,10vw,145px));max-height:clamp(48px,13vh,125px)}
+#sale-zone{width:100%;min-width:0;min-height:0;flex:0 0 auto;justify-content:center}
+#sale-image{width:min(100%,clamp(68px,10vw,150px));max-height:clamp(48px,13vh,130px)}
+#side-panel .gold-hud{position:static;left:auto;bottom:auto;z-index:auto;align-self:center;display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;margin-top:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#side-panel .gold-hud .gold-coin{width:clamp(44px,7vh,78px);height:clamp(44px,7vh,78px);object-fit:contain}
+#side-panel .gold-hud>span{font-size:clamp(10px,1vw,14px);text-shadow:0 2px 4px #000;color:#fff0c8}
+#side-panel .gold-hud>b{font-size:clamp(15px,2vh,22px);text-shadow:0 2px 4px #000}
+#play-area{grid-area:map;position:relative;display:flex;flex:initial;min-width:0;min-height:0;width:100%;height:100%;align-items:center;justify-content:center;gap:0;overflow:hidden}
+#map{display:block;flex:0 0 auto;width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;border-radius:8px;box-shadow:0 0 0 2px #c49b52,0 8px 28px #0009}
+#tower-panel{grid-area:right;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-width:0;min-height:0;overflow:hidden}
+#tower-panel #tower-list{position:static;order:0;display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:clamp(3px,.8vh,9px);width:100%;max-width:100%;min-height:0;padding:2px;overflow:hidden}
+#tower-panel .tower-btn{position:relative;display:flex;flex:1 1 0;width:100%;min-width:0;max-width:none;height:auto;min-height:0;max-height:33%;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;backdrop-filter:none}
+#tower-panel .tower-icon{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 5px 8px #000b)}
+#tower-panel .tower-btn.locked .tower-icon{filter:grayscale(1) brightness(.72) opacity(.58)}
+#tower-panel .tower-copy{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#tower-panel .tower-pin{display:none!important}
+#tower-panel #potion-item{order:1;display:flex;flex:0 0 auto;align-self:center;width:clamp(56px,7vw,94px);min-width:0;max-width:100%;height:auto;min-height:0;margin:clamp(5px,1vh,12px) auto 2px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;gap:0}
+#tower-panel #potion-item[hidden]{display:none!important}
+#tower-panel #potion-image,#tower-panel .potion-fallback{display:block;width:100%;height:clamp(56px,10vh,100px);object-fit:contain;font-size:34px;line-height:1;filter:drop-shadow(0 5px 8px #000b)}
+#tower-panel #potion-count{min-height:14px;font-size:clamp(9px,1vh,13px);text-shadow:0 2px 4px #000}
+@media(max-width:700px){
+ #board{grid-template-columns:minmax(66px,18vw) minmax(0,1fr) minmax(48px,14vw);grid-template-areas:"left map right";gap:clamp(4px,1.2vw,8px);padding:4px 5px}
+ #side-panel{gap:clamp(4px,.8vh,8px)}
+ #chest-panel #chest-image{width:min(100%,40px);height:clamp(26px,4vh,40px);max-height:40px;margin-bottom:1px}
+ #chest-panel h2{font-size:clamp(9px,2.5vw,12px);margin:0}
+ #chest-panel p{font-size:clamp(7px,1.9vw,9px);line-height:1.08;margin:1px 0}
+ #chest-count{font-size:clamp(7px,1.8vw,9px);line-height:1.1;margin:1px 0}
+ #chest-meter{height:4px;margin:1px 1px 2px}
+ #open-chest{padding:3px 2px;font-size:clamp(7px,1.8vw,9px);white-space:normal;line-height:1.1}
+ #sale-zone{gap:1px}
+ #sale-image{width:min(100%,44px);height:clamp(28px,5vh,48px);max-height:48px}
+ #sale-zone span b{font-size:clamp(8px,2vw,10px)}
+ #sale-zone small{font-size:clamp(6px,1.6vw,8px);line-height:1.05;margin-top:1px}
+ #side-panel .gold-hud{flex-wrap:wrap;gap:1px 3px}
+ #side-panel .gold-hud .gold-coin{width:clamp(25px,7vw,38px);height:clamp(25px,7vw,38px)}
+ #side-panel .gold-hud>span{font-size:clamp(7px,1.8vw,9px)}
+ #side-panel .gold-hud>b{font-size:clamp(10px,2.8vw,14px)}
+ #tower-panel #tower-list{gap:clamp(2px,.5vh,5px);padding:1px}
+ #tower-panel .tower-btn{max-height:33%;}
+ #tower-panel #potion-item{width:clamp(32px,9vw,46px);margin-top:clamp(3px,.6vh,7px)}
+ #tower-panel #potion-image,#tower-panel .potion-fallback{height:clamp(38px,7vh,62px);font-size:24px}
+ #tower-panel #potion-count{font-size:clamp(8px,2vw,10px);min-height:10px}
+}
+@media(max-height:560px){#chest-panel #chest-image{height:30px}#sale-image{height:34px}#tower-panel #potion-image{height:40px}#side-panel{gap:3px}}
+</style>
+</head>
+<body><div id="game">
+<header><h1 class="brand-title"><img class="brand-logo" src="assets/imagens/logo.webp" alt="Defesa do Reino"></h1><div class="stats"><span class="stat health">Castelo: <b id="hp">20 / 20</b><span class="bar"><i id="hpbar"></i></span></span><span class="stat">Nível: <b id="level">1 / 3</b></span><span class="stat">Orda: <b id="wave">0 / 5</b></span><span class="stat">Inimigos: <b id="remaining">0</b></span></div><div class="buttons"><button id="start">Iniciar orda</button><button id="pause">Pausar</button><button id="restart">Reiniciar</button></div></header>
+<main id="board"><div id="music-hint">Clique na tela para tocar a música</div><div id="play-area"><canvas id="map" width="960" height="540" aria-label="Mapa de Defesa do Reino"></canvas><div class="gold-hud" aria-label="Ouro disponível"><img class="coin-img gold-coin" src="assets/imagens/Moeda.png" alt=""><span>Ouro</span><b id="gold">300</b></div><div class="tower-list" id="tower-list">
+<button id="archer" class="tower-btn" aria-label="Arqueira"><img class="tower-icon" src="assets/imagens/carta_arq.png" alt="Carta da Arqueira" onerror="if(!this.dataset.webp){this.dataset.webp='1';this.src='assets/imagens/carta_arq.webp'}else if(!this.dataset.fallback){this.dataset.fallback='1';this.src='assets/imagens/Arqueira.png'}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="tower-fallback" hidden>➶</span><span class="tower-copy"><span class="tower-name">Arqueira</span><span class="tower-pin" aria-label="Atalho 1">1</span><span class="tower-cost"><img class="coin-img" src="assets/imagens/Moeda.png" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="coin-fallback" hidden aria-hidden="true">🪙</span>100 ouro</span></span></button>
+<button id="cannon" class="tower-btn" aria-label="Canhão"><img class="tower-icon" src="assets/imagens/carta_can.png" alt="Carta do Canhão" onerror="if(!this.dataset.webp){this.dataset.webp='1';this.src='assets/imagens/carta_can.webp'}else if(!this.dataset.fallback){this.dataset.fallback='1';this.src='assets/imagens/Canhao.png'}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="tower-fallback" hidden>●</span><span class="tower-copy"><span class="tower-name">Canhão</span><span class="tower-pin" aria-label="Atalho 2">2</span><span class="tower-cost"><img class="coin-img" src="assets/imagens/Moeda.png" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="coin-fallback" hidden aria-hidden="true">🪙</span>180 ouro</span></span></button>
+<button id="arcane" class="tower-btn" aria-label="Arcana"><img class="tower-icon" src="assets/imagens/carta_arc.png" alt="Carta da Arcana" onerror="if(!this.dataset.webp){this.dataset.webp='1';this.src='assets/imagens/carta_arc.webp'}else if(!this.dataset.fallback){this.dataset.fallback='1';this.src='assets/imagens/Arcana.png'}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="tower-fallback" hidden>✦</span><span class="tower-copy"><span class="tower-name">Arcana</span><span class="tower-pin" aria-label="Atalho 3">3</span><span class="tower-cost" id="arcane-cost">280 ouro</span></span></button>
+<button id="potion-item" type="button" aria-label="Poção: remove os escudos dos inimigos" title="Clique para remover os escudos dos inimigos" hidden><img id="potion-image" src="assets/imagens/pocao.png" alt="Poção" onerror="if(!this.dataset.webp){this.dataset.webp='1';this.src='assets/imagens/pocao.webp'}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="potion-fallback" hidden aria-hidden="true">🧪</span><span id="potion-count"></span></button>
+</div></div><aside id="side-panel" aria-label="Baú e venda"><div id="chest-items"><section id="chest-panel" aria-label="Baú de recompensas"><img id="chest-image" src="assets/imagens/bau-magico.png" alt="Baú mágico fechado"><h2>Baú do Reino</h2><p>Abra por 25 pontos ou pague 100 moedas.</p><span id="chest-count">0 / 25 pontos<br>0 baús prontos</span><div id="chest-meter" role="progressbar" aria-label="Progresso para o baú" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0"><i id="chest-fill"></i></div><button id="open-chest" disabled>Abrir baú</button></section></div><div id="sale-zone" class="sale-zone" aria-label="Área Venda: arraste uma torre para vender por metade do custo"><img id="sale-image" src="assets/imagens/loja.png" alt="Banca medieval da área de venda"><span><b>Venda</b><small>Arraste uma torre · recebe 50%</small></span></div></aside><div id="chest-modal" hidden><div id="reward-panel"><h2>Recompensa sorteada</h2><p>Uma recompensa será sorteada. O jogo fica pausado até você coletá-la.</p><div id="reward-options"></div></div></div><div id="overlay" class="hide"><div id="panel"><img id="result-art" src="assets/imagens/vitoria.webp" alt=""><h2 id="result"></h2><p id="message"></p><button id="again">Jogar novamente</button></div></div></main>
+<script>
+/* Reorganiza as peças já existentes antes de iniciar a lógica do jogo. */
+(()=>{const board=document.querySelector('#board'),play=document.querySelector('#play-area'),side=document.querySelector('#side-panel'),chest=document.querySelector('#chest-panel'),sale=document.querySelector('#sale-zone'),gold=document.querySelector('.gold-hud'),list=document.querySelector('#tower-list'),potion=document.querySelector('#potion-item');const oldWrap=document.querySelector('#chest-items');if(oldWrap)oldWrap.replaceWith(chest);side.append(sale,gold);const rail=document.createElement('aside');rail.id='tower-panel';rail.setAttribute('aria-label','Campeões e poção');rail.append(list,potion);board.append(rail)})();
+</script>
+<footer><span id="status">Posicione suas torres antes da partida; clique em Iniciar orda quando estiver pronto. Esc/clique direito cancela.</span></footer>
+</div>
+<audio id="music" src="assets/audio/musica.mp3" preload="auto" loop></audio>
+<script>
+(()=>{
+const canvas=document.querySelector('#map'),ctx=canvas.getContext('2d'),img=new Image();img.src='assets/imagens/mapa.png';
+const spriteFiles={archer:'Arqueira.png',cannon:'Canhao.png',arcane:'Arcana.png',goblin:'Goblins.png',troll:'Trol.webp'},sprites={},pinImage=new Image(),projectileFiles={cannon:'bola.webp',archer:'flecha.webp',arcane:'magica.webp'},projectiles={};
+for(const [key,file] of Object.entries(spriteFiles)){sprites[key]=new Image();sprites[key].src='assets/imagens/'+file}
+pinImage.src='assets/imagens/pin.png';pinImage.onerror=()=>{if(!pinImage.dataset.webp){pinImage.dataset.webp='1';pinImage.src='assets/imagens/pin.webp'}};
+for(const [key,file] of Object.entries(projectileFiles)){projectiles[key]=new Image();projectiles[key].src='assets/imagens/'+file}
+const effects={attack:new Audio('assets/audio/ataque.mp3'),chest:new Audio('assets/audio/bau.mp3'),enemy:new Audio('assets/audio/inimigos.mp3'),coin:new Audio('assets/audio/moeda.mp3')};
+const SFX_VOLUME=.17; // 50% do volume da música principal (.34)
+for(const sound of Object.values(effects)){sound.preload='auto';sound.volume=SFX_VOLUME}effects.enemy.volume=.08;
+function playSfx(name){const sound=effects[name];if(!sound)return;const voice=sound.cloneNode();voice.volume=sound.volume;voice.play().catch(()=>{})}
+function drawSprite(image,x,y,maxW,maxH){if(!image||!image.naturalWidth)return false;const scale=Math.min(maxW/image.naturalWidth,maxH/image.naturalHeight);const w=image.naturalWidth*scale,h=image.naturalHeight*scale;ctx.drawImage(image,x-w/2,y-h/2,w,h);return true}
+const CHEST_POINTS=25,CHEST_GOLD_COST=100;
+const $=s=>document.querySelector(s),cfg={archer:{name:'Arqueira',cost:100,range:116,damage:15,rate:.9,color:'#2878bd',shotColor:'#58c7ff'},cannon:{name:'Canhão',cost:180,range:138,damage:35,rate:1.3,color:'#8957e5',shotColor:'#ff7847'},arcane:{name:'Arcana',cost:280,range:166,damage:60,rate:1.6,color:'#d29922',shotColor:'#d875ff'}};
+// Pontos da rota e dos pins no mapa original (1344×768), convertidos ao tabuleiro.
+const mapPoint=(x,y)=>({x:x*960/1344,y:y*540/768});
+const route=[[70,192],[115,190],[180,190],[250,190],[320,190],[380,192],[414,198],[439,212],[456,232],[464,255],[464,282],[460,309],[454,333],[455,353],[466,371],[484,384],[510,393],[540,398],[570,398],[598,392],[622,382],[644,369],[666,352],[686,336],[705,322],[724,310],[747,304],[770,303],[792,309],[811,322],[826,342],[837,365],[843,391],[844,417],[850,441],[862,461],[880,478],[900,493],[919,511],[930,531],[943,547],[967,555],[995,558],[1025,558],[1050,558],[1075,558],[1090,558]].map(([x,y])=>mapPoint(x,y));
+// Os 12 círculos de construção indicados no mapa novo.
+const buildSlots=[[325,124],[452,253],[579,214],[856,273],[944,364],[417,410],[627,497],[926,517],[1115,518],[1258,518],[1115,662],[1258,662]].map(([x,y])=>mapPoint(x,y));
+const castleZone={left:mapPoint(1058,535).x,right:mapPoint(1090,620).x,top:mapPoint(0,535).y,bottom:mapPoint(0,620).y};
+const waves=[
+{n:5,interval:1.25,hp:42,speed:47,reward:6,startBonus:55,trolls:0},{n:7,interval:1.15,hp:48,speed:49,reward:6,startBonus:60,trolls:0},{n:9,interval:1.05,hp:54,speed:51,reward:7,startBonus:65,trolls:0},{n:11,interval:1,hp:61,speed:53,reward:7,startBonus:70,trolls:0},{n:13,interval:.95,hp:68,speed:55,reward:8,startBonus:75,trolls:1},
+{n:14,interval:.95,hp:74,speed:56,reward:8,startBonus:80,trolls:2},{n:15,interval:.9,hp:80,speed:58,reward:8,startBonus:85,trolls:3},{n:16,interval:.88,hp:87,speed:59,reward:9,startBonus:90,trolls:4},{n:18,interval:.84,hp:94,speed:60,reward:9,startBonus:95,trolls:5},{n:20,interval:.8,hp:102,speed:62,reward:10,startBonus:100,trolls:7},
+{n:20,interval:.78,hp:107,speed:63,reward:10,startBonus:105,trolls:8},{n:22,interval:.75,hp:116,speed:64,reward:10,startBonus:110,trolls:10},{n:24,interval:.72,hp:125,speed:65,reward:11,startBonus:115,trolls:12},{n:25,interval:.70,hp:136,speed:67,reward:11,startBonus:120,trolls:14},{n:27,interval:.68,hp:148,speed:68,reward:12,startBonus:130,trolls:16}];
+let gold=300,hp=20,wave=0,spawning=0,spawnTimer=0,spawnedThisWave=0,paused=false,over=false,selected='',mouse={x:-100,y:-100},enemies=[],towers=[],shots=[],floatingTexts=[],draggingTower=null,dragPoint={x:0,y:0},chestPoints=0,chestsReady=0,unlockedLevel=1,classShots={archer:1,cannon:1,arcane:1},attackSpeedMultiplier=1,potionCharges=0,roundResolved=true,rewardWasPaused=false,last=performance.now();
+function reset(){gold=300;hp=20;wave=0;spawning=0;spawnTimer=0;spawnedThisWave=0;paused=false;over=false;selected='';enemies=[];towers=[];shots=[];floatingTexts=[];draggingTower=null;chestPoints=0;chestsReady=0;unlockedLevel=1;classShots={archer:1,cannon:1,arcane:1};attackSpeedMultiplier=1;potionCharges=0;roundResolved=true;$('#chest-modal').hidden=true;$('#sale-zone').classList.remove('dragging','drag-over');$('#overlay').classList.add('hide');$('#status').textContent='Nível 1: Arqueira disponível. Posicione suas torres e inicie a primeira orda.';sync()}
+function status(t){$('#status').textContent=t}
+function inCastleZone(x,y){return x>=castleZone.left&&x<=castleZone.right&&y>=castleZone.top&&y<=castleZone.bottom}
+function resizeBoard(){const play=$('#play-area'),cards=$('#tower-list'),goldHud=$('.gold-hud'),availW=play.clientWidth;if(availW>0){let availH=play.clientHeight;if(availH>0)availH-=cards.offsetHeight+goldHud.offsetHeight+30;let width=Math.min(availW,1440);if(availH>0)width=Math.min(width,availH*16/9);width=Math.max(1,width);canvas.style.width=width+'px';canvas.style.height=(width*9/16)+'px'}}
+window.addEventListener('resize',resizeBoard);new ResizeObserver(resizeBoard).observe($('#board'));
+function findSlot(x,y){let best=null,bestD=Infinity;for(const slot of buildSlots){let d=Math.hypot(x-slot.x,y-slot.y);if(d<bestD){best=slot;bestD=d}}return bestD<=25?best:null}
+function slotOccupied(slot){return towers.some(t=>t.slot===slot)}
+function startWave(){if(over||paused||spawning||enemies.length||wave>=waves.length)return;const next=waves[wave];wave++;roundResolved=false;gold+=next.startBonus;playSfx('coin');floatingTexts.push({x:480,y:44,text:'+'+next.startBonus,life:1.5,maxLife:1.5});spawning=next.n;spawnedThisWave=0;spawnTimer=0;const level=Math.ceil(wave/5),round=((wave-1)%5)+1;status(`Nível ${level}, orda ${round}: +${next.startBonus} moedas.`);sync()}
+function place(x,y){if(!selected||over||paused)return;let c=cfg[selected],required=selected==='archer'?1:selected==='cannon'?2:3;if(unlockedLevel<required){status(`${c.name} desbloqueia no nível ${required}.`);return}if(gold<c.cost){status('Ouro insuficiente.');return}let slot=findSlot(x,y);if(!slot){status('Só é possível construir nos círculos com símbolo de torre.');return}if(slotOccupied(slot)){status('Este posto já tem uma torre. Escolha outro círculo.');return}gold-=c.cost;towers.push({x:slot.x,y:slot.y,slot,type:selected,...c,rate:c.rate*attackSpeedMultiplier,cool:0});selected='';buttons();status(`Torre ${c.name} construída no posto.`);sync()}
+function buttons(){for(const type of ['archer','cannon','arcane'])$('#'+type).classList.toggle('active',selected===type)}
+function sync(){$('#gold').textContent=gold;$('#hp').textContent=`${hp} / 20`;$('#hpbar').style.width=(hp/20*100)+'%';$('#hpbar').style.background=hp>10?'#55a44c':hp>5?'#d29922':'#f85149';const shownWave=wave?((wave-1)%5)+1:0,shownLevel=wave?Math.ceil(wave/5):1;$('#level').textContent=`${shownLevel} / 3`;$('#wave').textContent=`${shownWave} / 5`;$('#remaining').textContent=enemies.length+spawning;$('#start').disabled=!!(over||paused||spawning||enemies.length||wave>=waves.length);for(const [type,id,required] of [['archer','archer',1],['cannon','cannon',2],['arcane','arcane',3]]){const btn=$('#'+id),cost=$('#'+id+' .tower-cost');btn.classList.toggle('locked',unlockedLevel<required);btn.disabled=unlockedLevel<required||gold<cfg[type].cost;if(cost)cost.textContent=unlockedLevel<required?`Desbloqueia no nível ${required}`:`${cfg[type].cost} ouro`}$('#arcane-cost').textContent=unlockedLevel<3?'Desbloqueia no nível 3':`${cfg.arcane.cost} ouro`;
+const count=$('#chest-count');count.innerHTML=`${chestPoints} / ${CHEST_POINTS} pontos<br>${chestsReady} baús prontos`;$('#chest-fill').style.width=(chestPoints*100/CHEST_POINTS)+'%';$('#chest-meter').setAttribute('aria-valuenow',chestPoints);const canBuyChest=gold>=CHEST_GOLD_COST;$('#open-chest').disabled=(chestsReady<1&&!canBuyChest)||over;$('#open-chest').classList.toggle('ready',chestsReady>0||canBuyChest);$('#open-chest').textContent=chestsReady>0?`Abrir baú grátis (${chestsReady})`:`Abrir por ${CHEST_GOLD_COST} ouro`;$('#potion-item').hidden=potionCharges<1;$('#potion-item').disabled=potionCharges<1||over;$('#potion-count').textContent=potionCharges>1?`×${potionCharges}`:'';$('#pause').textContent=paused?'Continuar':'Pausar'}
+function end(win){over=true;$('#overlay').classList.remove('hide');$('#result-art').src=win?'assets/imagens/vitoria.webp':'assets/imagens/derrota.webp';$('#result-art').alt=win?'Vitória!':'Derrota!';$('#result').textContent=win?'Vitória!':'Derrota!';$('#result').style.color=win?'#72cf72':'#ff6961';$('#message').textContent=win?`Você defendeu o castelo! Ouro final: ${gold}.`:'O castelo foi destruído pelos inimigos.';sync()}
+function damageCastle(amount){hp=Math.max(0,hp-amount);if(hp===0)end(false)}
+function addChestPoint(){chestPoints++;if(chestPoints>=CHEST_POINTS){chestPoints-=CHEST_POINTS;chestsReady++;playSfx('chest');status('Baú liberado! Você reuniu 25 pontos. Abra-o para receber uma recompensa.')}}
+const classUnlockLevel={archer:1,cannon:2,arcane:3};
+function attackShotCap(){return Math.min(4,unlockedLevel+1)}
+function eligibleAttackClasses(){return Object.keys(classUnlockLevel).filter(type=>unlockedLevel>=classUnlockLevel[type]&&classShots[type]<attackShotCap())}
+function grantClassAttack(type){if(!eligibleAttackClasses().includes(type))return false;classShots[type]++;status(`+1 ataque para ${cfg[type].name}: agora dispara ${classShots[type]} projéteis por ataque (limite atual: ${attackShotCap()}).`);return true}
+function closeChestReward(){$('#chest-modal').hidden=true;paused=rewardWasPaused;sync()}
+function openChest(){if(over)return;if(chestsReady>0){chestsReady--}else if(gold>=CHEST_GOLD_COST){gold-=CHEST_GOLD_COST;playSfx('chest')}else{return}rewardWasPaused=paused;paused=true;$('#chest-modal').hidden=false;const options=$('#reward-options');let rewards=[{id:'attack',title:'+1 ataque',text:'Escolha uma classe para receber +1 projétil por ataque, até o limite do nível atual.'},{id:'heal',title:'Curar o castelo',text:'Recupere 25% da vida máxima do castelo (5 pontos de vida).',claim(){const before=hp;hp=Math.min(20,hp+5);status(`Castelo curado: +${hp-before} pontos de vida.`)}},{id:'speed',title:'Velocidade de ataque',text:'Aumenta em 15% a velocidade de ataque das torres já posicionadas e das próximas.',claim(){attackSpeedMultiplier=Math.max(.4,attackSpeedMultiplier*.85);for(const t of towers)t.rate=Math.max(t.rate*.85,t.rate*.4);status('Velocidade de ataque aumentada em 15%.')}},{id:'potion',title:'Poção — remover escudos',text:'Receba uma poção para remover os escudos dos inimigos em campo. Clique no item no rodapé, à direita das cartas, para usá-la.',claim(){potionCharges++;status(`Poção recebida. Você tem ${potionCharges} uso${potionCharges===1?'':'s'}; clique no item no rodapé, à direita das cartas.`)}}];const classes=eligibleAttackClasses();if(!classes.length)rewards=rewards.filter(reward=>reward.id!=='attack');const reward=rewards[Math.floor(Math.random()*rewards.length)];if(reward.id==='attack'){options.innerHTML=`<section class="reward-card"><h3>${reward.title}</h3><p>${reward.text} No nível ${unlockedLevel}, o máximo é ${attackShotCap()} disparos por ataque.</p><div class="reward-classes">${classes.map(type=>`<button class="reward-main" data-class="${type}">${cfg[type].name}</button>`).join('')}</div></section>`;options.querySelectorAll('[data-class]').forEach(button=>button.addEventListener('click',()=>{if(grantClassAttack(button.dataset.class))closeChestReward()}))}else{options.innerHTML=`<section class="reward-card"><h3>${reward.title}</h3><p>${reward.text}</p><button class="reward-main">Coletar recompensa</button></section>`;options.querySelector('button').addEventListener('click',()=>{reward.claim();closeChestReward()})}sync()}
+function usePotion(){if(potionCharges<1||over)return;let removed=0;for(const e of enemies){if(e.alive&&e.shield>0){e.shield=0;removed++}}potionCharges--;status(`Poção usada: escudos removidos de ${removed} inimigo${removed===1?'':'s'}. Restam ${potionCharges}.`);sync()}
+$('#potion-item').addEventListener('click',usePotion);
+$('#open-chest').addEventListener('click',openChest);
+function spawnEnemy(){const w=waves[wave-1],level=Math.ceil(wave/5),unlockedTypes=level===1?['archer']:level===2?['archer','cannon']:['archer','cannon','arcane'],archerDps=cfg.archer.damage/cfg.archer.rate,strongestDps=Math.max(...unlockedTypes.map(type=>cfg[type].damage/cfg[type].rate)),championPowerScale=Math.sqrt(strongestDps/archerDps),isTroll=Math.floor((spawnedThisWave+1)*w.trolls/w.n)>Math.floor(spawnedThisWave*w.trolls/w.n),type=isTroll?'troll':'goblin',multiplier=isTroll?2.2:1,baseHp=w.hp*championPowerScale,shield=Math.min(.36,Math.max(0,(wave-4)*.04));enemies.push({type,x:route[0].x,y:route[0].y,i:1,hp:baseHp*multiplier,max:baseHp*multiplier,speed:w.speed,reward:Math.round(w.reward*(isTroll?1.7:1)),castleDamage:isTroll?2:1,shield,alive:true});spawnedThisWave++;spawning--;spawnTimer=w.interval}
+function update(dt){if(paused||over)return;if(spawning>0){spawnTimer-=dt;if(spawnTimer<=0)spawnEnemy()}
+for(const e of enemies){if(!e.alive)continue;let t=route[e.i];if(!t){e.alive=false;damageCastle(e.castleDamage);continue}let dx=t.x-e.x,dy=t.y-e.y,d=Math.hypot(dx,dy),step=e.speed*dt;if(d<=step){e.x=t.x;e.y=t.y;e.i++;if(e.i>=route.length){e.alive=false;damageCastle(e.castleDamage)}}else{e.x+=dx/d*step;e.y+=dy/d*step}if(e.alive&&inCastleZone(e.x,e.y)){e.alive=false;damageCastle(e.castleDamage)}}
+for(const t of towers){t.cool-=dt;if(t.cool>0)continue;let target=null,best=Infinity;for(const e of enemies){if(!e.alive)continue;let d=Math.hypot(e.x-t.x,e.y-t.y);if(d<t.range&&d<best){best=d;target=e}}if(target){playSfx('attack');const targets=t.multiTarget?enemies.filter(e=>e.alive&&Math.hypot(e.x-t.x,e.y-t.y)<t.range).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,2):[target];for(const victim of targets){const count=classShots[t.type]||1;for(let k=0;k<count;k++)shots.push({x:t.x,y:t.y,target:victim,damage:t.damage,speed:245,color:t.shotColor,type:t.type,delay:k*.08})}t.cool=t.rate}}
+for(const p of shots){if(p.delay>0){p.delay-=dt;continue}if(!p.target.alive){p.dead=true;continue}let dx=p.target.x-p.x,dy=p.target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;if(d<step+5){p.target.hp-=p.damage*(1-p.target.shield);p.dead=true;playSfx('enemy');if(p.target.hp<=0){p.target.alive=false;const earned=p.target.reward;gold+=earned;playSfx('coin');floatingTexts.push({x:p.target.x,y:p.target.y-20,text:'+'+earned,life:1.15,maxLife:1.15});addChestPoint()}}else{p.x+=dx/d*step;p.y+=dy/d*step}}enemies=enemies.filter(e=>e.alive);shots=shots.filter(p=>!p.dead);for(const f of floatingTexts){f.life-=dt;f.y-=24*dt}floatingTexts=floatingTexts.filter(f=>f.life>0);if(wave>0&&!spawning&&!enemies.length&&!over&&!roundResolved){roundResolved=true;if(wave>=waves.length)end(true);else if(wave%5===0){unlockedLevel=Math.min(3,unlockedLevel+1);status(`Nível ${unlockedLevel} desbloqueado! Novas torres estão disponíveis.`)}}sync()}
+function drawCastleBar(){const x=mapPoint(1168,696).x,y=mapPoint(0,696).y,w=mapPoint(130,0).x;ctx.save();ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='bold 11px Segoe UI,Tahoma,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#21180f';ctx.strokeText('VIDA DO CASTELO',x+w/2,y-4);ctx.fillStyle='#fff1cf';ctx.fillText('VIDA DO CASTELO',x+w/2,y-4);ctx.fillStyle='#241c13';ctx.fillRect(x-2,y,w+4,13);ctx.strokeStyle='#e7cf9e';ctx.lineWidth=1;ctx.strokeRect(x-2,y,w+4,13);ctx.fillStyle=hp>10?'#54a84d':hp>5?'#d29922':'#ed554c';ctx.fillRect(x,y,w*Math.max(0,hp/20),9);ctx.restore()}
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);if(img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,960,540);else{ctx.fillStyle='#647c42';ctx.fillRect(0,0,960,540)}drawCastleBar();
+for(const t of towers){if(t===draggingTower)continue;const hasSprite=drawSprite(sprites[t.type],t.x,t.y,42,42);if(!hasSprite){ctx.beginPath();ctx.arc(t.x,t.y,15,0,Math.PI*2);ctx.fillStyle=t.color;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#332411';ctx.stroke();ctx.font='bold 15px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff5d8';ctx.fillText(t.type==='archer'?'➶':t.type==='cannon'?'●':'✦',t.x,t.y+1)}if(t.multiTarget||classShots[t.type]>1){ctx.save();ctx.font='bold 11px Segoe UI,sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffefb1';ctx.strokeStyle='#21180f';ctx.lineWidth=3;const marker=t.multiTarget?'2 ALVOS':`${classShots[t.type]} TIROS`;ctx.strokeText(marker,t.x,t.y-25);ctx.fillText(marker,t.x,t.y-25);ctx.restore()}}
+for(const e of enemies){const sprite=e.type==='troll'?sprites.troll:sprites.goblin,hasSprite=drawSprite(sprite,e.x,e.y,e.type==='troll'?44:34,e.type==='troll'?48:38);if(!hasSprite){ctx.beginPath();ctx.arc(e.x,e.y,e.type==='troll'?14:10,0,Math.PI*2);ctx.fillStyle=e.type==='troll'?'#829c45':'#68a83f';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=e.type==='troll'?'#38421e':'#29421e';ctx.stroke()}const barY=e.y-(e.type==='troll'?27:22);ctx.fillStyle='#231b15';ctx.fillRect(e.x-14,barY,28,4);ctx.fillStyle=e.shield>0?'#55c8e8':e.type==='troll'?'#d39c36':'#55b34e';ctx.fillRect(e.x-14,barY,28*Math.max(0,e.hp/e.max),4);if(e.shield>0){ctx.beginPath();ctx.arc(e.x,e.y,e.type==='troll'?22:17,0,Math.PI*2);ctx.strokeStyle=`rgba(104,220,255,${.3+e.shield})`;ctx.lineWidth=2;ctx.stroke()}}
+for(const p of shots){const projectile=projectiles[p.type];if(projectile&&projectile.complete&&projectile.naturalWidth){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.target.y-p.y,p.target.x-p.x));ctx.drawImage(projectile,-17,-17,34,34);ctx.restore()}else{ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0}}for(const f of floatingTexts){ctx.save();ctx.globalAlpha=Math.min(1,f.life/.3);ctx.font='900 18px Segoe UI,Tahoma,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#21180f';ctx.strokeText(f.text+' ouro',f.x,f.y);ctx.fillStyle='#ffe06b';ctx.fillText(f.text+' ouro',f.x,f.y);ctx.restore()}if(draggingTower){ctx.save();ctx.globalAlpha=.72;drawSprite(sprites[draggingTower.type],dragPoint.x,dragPoint.y,48,48);ctx.restore()}
+if(selected&&!paused&&!over){let c=cfg[selected],slot=findSlot(mouse.x,mouse.y),valid=!!slot&&!slotOccupied(slot)&&gold>=c.cost,px=slot?slot.x:mouse.x,py=slot?slot.y:mouse.y;ctx.beginPath();ctx.arc(px,py,c.range,0,Math.PI*2);ctx.fillStyle=valid?'#42bd5420':'#f0444420';ctx.fill();ctx.strokeStyle=valid?'#70dc7a99':'#ff666699';ctx.lineWidth=2;ctx.stroke();if(pinImage.complete&&pinImage.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(px,py,14,0,Math.PI*2);ctx.strokeStyle=valid?'#5ee66b':'#ff5148';ctx.lineWidth=3;ctx.stroke();drawSprite(pinImage,px,py,22,22);ctx.restore()}else{ctx.beginPath();ctx.arc(px,py,12,0,Math.PI*2);ctx.fillStyle=valid?c.color:'#db463f';ctx.fill()}}}
+function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function towerAt(p){let best=null,bestD=Infinity;for(const t of towers){const d=Math.hypot(p.x-t.x,p.y-t.y);if(d<bestD){best=t;bestD=d}}return bestD<=27?best:null}function overSale(clientX,clientY){const r=$('#sale-zone').getBoundingClientRect();return clientX>=r.left&&clientX<=r.right&&clientY>=r.top&&clientY<=r.bottom}canvas.addEventListener('pointerdown',e=>{const p=point(e),tower=towerAt(p);if(tower){draggingTower=tower;dragPoint=p;selected='';buttons();canvas.setPointerCapture(e.pointerId);$('#sale-zone').classList.add('dragging');status('Arraste a torre até Venda para receber metade do custo.');e.preventDefault()}});canvas.addEventListener('pointermove',e=>{mouse=point(e);if(draggingTower){dragPoint=mouse;$('#sale-zone').classList.toggle('drag-over',overSale(e.clientX,e.clientY))}});canvas.addEventListener('pointerup',e=>{if(!draggingTower)return;const sale=overSale(e.clientX,e.clientY),tower=draggingTower;draggingTower=null;$('#sale-zone').classList.remove('dragging','drag-over');if(sale){const refund=Math.floor(tower.cost*.5);towers=towers.filter(t=>t!==tower);gold+=refund;status(`Torre vendida por ${refund} ouro.`);sync()}else status('Venda cancelada. Arraste a torre até a área Venda.');e.preventDefault()});canvas.addEventListener('pointercancel',()=>{draggingTower=null;$('#sale-zone').classList.remove('dragging','drag-over')});canvas.addEventListener('click',e=>{let p=point(e);place(p.x,p.y)});canvas.addEventListener('contextmenu',e=>{e.preventDefault();selected='';buttons()});
+for(const [id,type,required] of [['archer','archer',1],['cannon','cannon',2],['arcane','arcane',3]])$('#'+id).onclick=()=>{if(unlockedLevel<required){status(`${cfg[type].name} desbloqueia no nível ${required}.`);return}if(gold<cfg[type].cost){status('Ouro insuficiente para esta torre.');return}selected=selected===type?'':type;buttons();if(selected)status(`Clique em um círculo de construção para posicionar: ${cfg[type].name}.`)};
+$('#start').onclick=startWave;$('#pause').onclick=()=>{if(!over){paused=!paused;sync()}};$('#restart').onclick=reset;$('#again').onclick=reset;window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#chest-modal').hidden)return;if(selected){selected='';buttons()}else if(!over){paused=!paused;sync()}}if(['1','2','3'].includes(e.key))$('#'+['','archer','cannon','arcane'][Number(e.key)]).click()});
+let musicStarted=false;const music=$('#music');function startMusic(){if(musicStarted)return;musicStarted=true;music.volume=.34;$('#music-hint').hidden=true;const result=music.play();if(result&&result.catch)result.catch(()=>{musicStarted=false;$('#music-hint').hidden=false})}window.addEventListener('pointerdown',startMusic,{once:true});
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}resizeBoard();sync();window.__gameTest={addPoints(n){for(let i=0;i<n;i++)addChestPoint();sync()},state(){return {gold,wave,unlockedLevel,chestPoints,chestsReady,potionCharges,classShots:{...classShots},attackShotCap:attackShotCap(),attackSpeedMultiplier,shielded:enemies.filter(e=>e.shield>0).length,towers:towers.map(t=>t.type)}}};requestAnimationFrame(loop);
+})();
+</script></body></html>
